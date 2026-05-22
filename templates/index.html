@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestOS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#f0f4ff;
+  color:#0f172a;
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUNDS ── */
+.bg-fixed{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.bg-orb-1{
+  position:absolute;
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,.12) 0%,transparent 70%);
+  top:-250px;left:-150px;
+  transition:transform .1s linear;
+}
+.bg-orb-2{
+  position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.1) 0%,transparent 70%);
+  bottom:-200px;right:-100px;
+  transition:transform .1s linear;
+}
+
+/* ── HERO SECTION ── */
+.hero-section{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:2rem;
+}
+
+/* entrance animations */
+.fade-up{
+  opacity:0;
+  transform:translateY(30px);
+  animation:fadeUp .7s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+.logo-mark{display:flex;align-items:center;justify-content:center;gap:.75rem;margin-bottom:2rem;animation-delay:.1s}
+.logo-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  box-shadow:0 6px 20px rgba(79,70,229,.3);
+}
+.logo-text{font-family:'DM Serif Display',serif;font-size:1.6rem;font-weight:400;color:#0f172a;letter-spacing:-.02em}
+
+.top-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:#fff;border:1px solid #c7d2fe;
+  color:#4f46e5;padding:.35rem 1rem;border-radius:999px;
+  font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:1.75rem;box-shadow:0 1px 3px rgba(99,102,241,.1);
+  animation-delay:.2s;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:#4f46e5;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2.4rem,6vw,4.5rem);
+  font-weight:400;line-height:1.08;
+  letter-spacing:-.02em;margin-bottom:.75rem;color:#0f172a;
+  animation-delay:.3s;
+}
+h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,#4f46e5,#0ea5e9);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.sub{color:#64748b;font-size:1rem;font-weight:400;margin-bottom:3rem;animation-delay:.4s}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-indicator{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  cursor:pointer;z-index:10;
+  opacity:0;animation:fadeUp .6s .9s forwards;
+  transition:opacity .3s;
+}
+.scroll-indicator:hover{opacity:.7}
+.scroll-indicator.hidden{opacity:0!important;pointer-events:none}
+
+.scroll-text{
+  font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:#94a3b8;
+}
+.scroll-mouse{
+  width:22px;height:34px;border-radius:11px;
+  border:2px solid #c7d2fe;
+  display:flex;justify-content:center;padding-top:5px;
+  position:relative;
+}
+.scroll-wheel{
+  width:3px;height:6px;border-radius:2px;
+  background:linear-gradient(to bottom,#4f46e5,#0ea5e9);
+  animation:scrollWheel 1.8s ease-in-out infinite;
+}
+@keyframes scrollWheel{
+  0%{transform:translateY(0);opacity:1}
+  60%{transform:translateY(10px);opacity:0}
+  61%{transform:translateY(0);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+
+.scroll-chevrons{
+  display:flex;flex-direction:column;align-items:center;gap:-4px;
+}
+.chevron{
+  width:12px;height:7px;
+  border-right:2px solid #a5b4fc;
+  border-bottom:2px solid #a5b4fc;
+  transform:rotate(45deg);
+  animation:chevronBounce 1.8s ease-in-out infinite;
+}
+.chevron:nth-child(2){animation-delay:.2s;opacity:.6}
+.chevron:nth-child(3){animation-delay:.4s;opacity:.3}
+@keyframes chevronBounce{
+  0%,100%{transform:rotate(45deg) translate(0,0)}
+  50%{transform:rotate(45deg) translate(3px,3px)}
+}
+
+/* ── CARDS SECTION ── */
+.cards-section{
+  position:relative;z-index:1;
+  padding:4rem 2rem 6rem;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+.section-label{
+  font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:#94a3b8;margin-bottom:1rem;
+}
+
+.cards{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;
+  max-width:680px;width:100%;margin-bottom:3rem;
+}
+@media(max-width:560px){
+  .cards{grid-template-columns:1fr;max-width:340px}
+}
+
+/* reveal-on-scroll */
+.reveal{
+  opacity:0;transform:translateY(40px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.role-card{
+  position:relative;background:#fff;
+  border:1px solid #e2e8f0;border-radius:24px;
+  padding:2.75rem 2.25rem;cursor:pointer;text-decoration:none;
+  color:inherit;display:block;overflow:hidden;
+  box-shadow:0 1px 3px rgba(15,23,42,.06),0 6px 30px rgba(15,23,42,.05);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,border-color .25s;
+}
+.role-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  transition:opacity .3s;border-radius:24px;
+}
+.role-card.customer::before{background:linear-gradient(160deg,rgba(79,70,229,.04),rgba(14,165,233,.02))}
+.role-card.restaurant::before{background:linear-gradient(160deg,rgba(14,165,233,.04),rgba(99,102,241,.02))}
+
+.role-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 16px 50px rgba(15,23,42,.13)}
+.role-card:hover::before{opacity:1}
+.role-card.customer:hover{border-color:#a5b4fc}
+.role-card.restaurant:hover{border-color:#7dd3fc}
+
+.card-top-line{
+  position:absolute;top:0;left:2rem;right:2rem;height:2px;border-radius:0 0 4px 4px;
+  opacity:0;transition:opacity .3s;
+}
+.customer .card-top-line{background:linear-gradient(90deg,#4f46e5,#818cf8)}
+.restaurant .card-top-line{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.role-card:hover .card-top-line{opacity:1}
+
+.card-icon-wrap{
+  width:56px;height:56px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;margin-bottom:1.25rem;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.customer .card-icon-wrap{background:linear-gradient(135deg,#eef2ff,#e0e7ff)}
+.restaurant .card-icon-wrap{background:linear-gradient(135deg,#e0f2fe,#bae6fd)}
+.role-card:hover .card-icon-wrap{transform:scale(1.12) rotate(-4deg)}
+
+.card-title{font-family:'DM Serif Display',serif;font-size:1.4rem;font-weight:400;margin-bottom:.5rem;color:#0f172a}
+.card-desc{font-size:.84rem;color:#94a3b8;line-height:1.6;margin-bottom:1.75rem}
+
+.card-btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  transition:gap .2s;
+}
+.customer .card-btn{color:#4f46e5}
+.restaurant .card-btn{color:#0ea5e9}
+.role-card:hover .card-btn{gap:.8rem}
+
+.arrow{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;transition:transform .2s;
+}
+.customer .arrow{background:#eef2ff}
+.restaurant .arrow{background:#e0f2fe}
+.role-card:hover .arrow{transform:translateX(4px)}
+
+/* delay second card reveal */
+.reveal-delay{transition-delay:.12s}
+
+.footer-line{font-size:.73rem;color:#cbd5e1;letter-spacing:.05em}
+
+/* ── FEATURES STRIP ── */
+.features-strip{
+  display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;
+  max-width:680px;margin-bottom:3.5rem;padding:.1rem 0;
+}
+.feat{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.78rem;color:#94a3b8;font-weight:500;
+}
+.feat-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:linear-gradient(135deg,#4f46e5,#0ea5e9);flex-shrink:0;
+}
+
+/* progress bar at top */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;
+  background:linear-gradient(90deg,#4f46e5,#0ea5e9);
+  z-index:1000;width:0%;transition:width .1s linear;
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<!-- fixed bg -->
+<div class="bg-fixed">
+  <div class="bg-grid"></div>
+  <div class="bg-orb-1" id="orb1"></div>
+  <div class="bg-orb-2" id="orb2"></div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero-section" id="hero">
+  <div class="logo-mark fade-up">
+    <div class="logo-icon">🍽</div>
+    <div class="logo-text">RestOS</div>
+  </div>
+
+  <div class="top-badge fade-up">
+    <span class="badge-dot"></span>
+    Restaurant Management System
+  </div>
+
+  <h1 class="fade-up">Who are you<br>dining with <em>today?</em></h1>
+  <p class="sub fade-up">Choose your experience to get started</p>
+
+  <!-- scroll indicator -->
+  <div class="scroll-indicator" id="scroll-ind" onclick="scrollToCards()">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <div class="scroll-chevrons">
+      <div class="chevron"></div>
+      <div class="chevron"></div>
+      <div class="chevron"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CARDS ── -->
+<section class="cards-section" id="cards-section">
+  <div class="section-label reveal">Choose your role</div>
+
+  <div class="cards">
+    <a href="/customer" class="role-card customer reveal">
+      <div class="card-top-line"></div>
+      <div class="card-icon-wrap">👤</div>
+      <div class="card-title">I'm a Customer</div>
+      <div class="card-desc">Browse the menu, place your order and track it live in real time.</div>
+      <div class="card-btn">Order Now <span class="arrow">→</span></div>
+    </a>
+
+    <a href="/restaurant" class="role-card restaurant reveal reveal-delay">
+      <div class="card-top-line"></div>
+      <div class="card-icon-wrap">👨‍🍳</div>
+      <div class="card-title">I'm Restaurant Staff</div>
+      <div class="card-desc">Manage orders, kitchen timers, menu and view analytics.</div>
+      <div class="card-btn">Open Kitchen <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="features-strip reveal">
+    <div class="feat"><div class="feat-dot"></div>Live order tracking</div>
+    <div class="feat"><div class="feat-dot"></div>Kitchen timers</div>
+    <div class="feat"><div class="feat-dot"></div>Menu management</div>
+    <div class="feat"><div class="feat-dot"></div>Analytics</div>
+  </div>
+
+  <div class="footer-line reveal">Powered by RestOS · v2.0</div>
+</section>
+
+<script>
+// ── scroll progress bar
+const bar = document.getElementById('scroll-progress');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  bar.style.width = pct + '%';
+}, {passive:true});
+
+// ── hide scroll indicator once user scrolls
+const ind = document.getElementById('scroll-ind');
+window.addEventListener('scroll', () => {
+  ind.classList.toggle('hidden', window.scrollY > 60);
+}, {passive:true});
+
+// ── smooth scroll to cards
+function scrollToCards(){
+  document.getElementById('cards-section').scrollIntoView({behavior:'smooth'});
+}
+
+// ── parallax orbs on scroll
+const orb1 = document.getElementById('orb1');
+const orb2 = document.getElementById('orb2');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  orb1.style.transform = `translateY(${y * .18}px)`;
+  orb2.style.transform = `translateY(${-y * .12}px)`;
+}, {passive:true});
+
+// ── reveal on scroll (IntersectionObserver)
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.15 });
+reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>

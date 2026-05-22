@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestOS — Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;
+  --s0:#ffffff;
+  --s1:#f8faff;
+  --border:#e2e8f0;
+  --border2:#c7d2fe;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --blue:#4f46e5;
+  --blue-bg:#eef2ff;
+  --sky:#0ea5e9;
+  --sky-bg:#e0f2fe;
+  --green:#16a34a;
+  --green-bg:#dcfce7;
+  --red:#dc2626;
+  --red-bg:#fee2e2;
+  --amber:#d97706;
+  --amber-bg:#fef3c7;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.04);
+  --shadow2:0 8px 32px rgba(15,23,42,.1);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink)}
+
+header{
+  background:var(--s0);border-bottom:1px solid var(--border);
+  padding:0 1.5rem;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:80;
+  box-shadow:0 1px 0 var(--border);
+}
+.logo{font-family:'DM Serif Display',serif;font-size:1.15rem;font-weight:400;color:var(--ink)}
+.logo em{font-style:italic;background:linear-gradient(135deg,#4f46e5,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-r{display:flex;align-items:center;gap:.75rem}
+.live{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr-link{color:var(--muted);font-size:.78rem;text-decoration:none;padding:.35rem .75rem;border-radius:7px;border:1px solid var(--border);transition:.15s;background:var(--s0)}
+.hdr-link:hover{border-color:var(--border2);color:var(--blue)}
+
+.nav-bar{
+  background:var(--s0);border-bottom:1px solid var(--border);
+  display:flex;gap:0;padding:0 1.5rem;
+  position:sticky;top:58px;z-index:70;
+}
+.nav-btn{
+  padding:.8rem 1.1rem;border:none;background:none;
+  font-family:inherit;font-size:.84rem;font-weight:500;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s;
+}
+.nav-btn.on{color:var(--blue);border-color:var(--blue)}
+.nav-btn:hover:not(.on){color:var(--ink)}
+
+main{max-width:1300px;margin:0 auto;padding:1.5rem}
+.panel{display:none}
+.panel.on{display:block}
+
+/* ─ ORDERS ─ */
+.orders-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.flt{
+  padding:.35rem .9rem;border-radius:999px;border:1px solid var(--border);
+  background:var(--s0);color:var(--muted);font-size:.78rem;font-weight:500;
+  cursor:pointer;font-family:inherit;transition:.15s;
+}
+.flt.on,.flt:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ml-auto{margin-left:auto}
+.rfsh{
+  background:none;border:1px solid var(--border);color:var(--muted);
+  padding:.35rem .85rem;border-radius:8px;font-family:inherit;font-size:.78rem;cursor:pointer;
+}
+.rfsh:hover{background:var(--bg);color:var(--ink)}
+
+.orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem}
+
+.o-card{
+  background:var(--s0);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  transition:box-shadow .2s;
+}
+.o-card:hover{box-shadow:var(--shadow2)}
+.o-card-stripe{height:3px}
+.stripe-pending{background:linear-gradient(90deg,var(--amber),#fbbf24)}
+.stripe-preparing{background:linear-gradient(90deg,var(--sky),#38bdf8)}
+.stripe-ready{background:linear-gradient(90deg,var(--green),#4ade80)}
+.stripe-delivered{background:var(--border)}
+.stripe-cancelled{background:var(--border)}
+
+.o-card-body{padding:1.1rem 1.25rem;flex:1;display:flex;flex-direction:column;gap:.75rem}
+
+.oc-row1{display:flex;justify-content:space-between;align-items:flex-start}
+.oc-id{font-size:.7rem;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-bottom:.15rem}
+.oc-name{font-size:.98rem;font-weight:700}
+.oc-meta{font-size:.75rem;color:var(--muted)}
+
+.badge{display:inline-block;padding:.22rem .7rem;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.03em}
+.b-pending{background:var(--amber-bg);color:#92400e}
+.b-preparing{background:var(--sky-bg);color:var(--sky)}
+.b-ready{background:var(--green-bg);color:var(--green)}
+.b-delivered{background:#f1f5f9;color:#94a3b8}
+.b-cancelled{background:var(--red-bg);color:var(--red)}
+
+.oc-items-list{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:.2rem}
+.oi-row{display:flex;justify-content:space-between}
+.oc-subtotal{font-size:.85rem;font-weight:700;padding-top:.4rem;border-top:1px solid var(--border);display:flex;justify-content:space-between}
+
+/* TIMER BLOCK */
+.timer-block{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem}
+.tb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.tb-lbl{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tb-mode{font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;background:var(--blue-bg);color:var(--blue)}
+.tb-cd{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;font-family:'DM Serif Display',serif;margin-bottom:.35rem}
+.tb-cd.urgent{color:var(--red)}
+.tb-cd.ok{color:var(--green);font-size:1rem}
+.tb-bar{height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+.tb-fill{height:100%;border-radius:99px;transition:width .5s}
+.fill-normal{background:linear-gradient(90deg,var(--blue),var(--sky))}
+.fill-urgent{background:var(--red)}
+.fill-done{background:var(--green)}
+
+.tb-controls{display:flex;gap:.4rem;margin-top:.6rem}
+.tb-input{
+  flex:1;padding:.35rem .6rem;border:1px solid var(--border);border-radius:7px;
+  font-family:inherit;font-size:.78rem;background:var(--s0);color:var(--ink);
+}
+.tb-input:focus{outline:none;border-color:var(--blue)}
+.tb-set{padding:.35rem .65rem;border-radius:7px;border:none;background:var(--ink);color:#fff;font-family:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+.tb-auto{padding:.35rem .65rem;border-radius:7px;border:1px solid var(--border2);background:var(--blue-bg);color:var(--blue);font-family:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+
+/* ACTIONS */
+.oc-actions{padding:.9rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:.4rem;flex-wrap:wrap}
+.a-btn{
+  flex:1;min-width:70px;padding:.42rem .5rem;border-radius:8px;border:none;
+  font-family:inherit;font-size:.75rem;font-weight:600;cursor:pointer;transition:.15s;text-align:center;
+}
+.a-accept{background:var(--sky-bg);color:var(--sky)}
+.a-accept:hover{background:var(--sky);color:#fff}
+.a-ready{background:var(--green-bg);color:var(--green)}
+.a-ready:hover{background:var(--green);color:#fff}
+.a-deliver{background:var(--ink);color:#fff}
+.a-deliver:hover{background:#1e293b}
+.a-inv{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.a-inv:hover{background:var(--border);color:var(--ink)}
+.a-cancel{background:var(--red-bg);color:var(--red)}
+.a-cancel:hover{background:var(--red);color:#fff}
+
+/* ─ MENU ─ */
+.menu-head{display:flex;justify-content:flex-end;margin-bottom:1rem}
+.btn-add{
+  background:var(--blue);color:#fff;border:none;
+  padding:.55rem 1.25rem;border-radius:9px;
+  font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn-add:hover{background:#4338ca}
+.tbl-wrap{background:var(--s0);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:.7rem 1.1rem;border-bottom:1px solid var(--border)}
+td{padding:.8rem 1.1rem;border-bottom:1px solid var(--border);font-size:.85rem;vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:var(--s1)}
+.avail-chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:500}
+.avail-dot{width:7px;height:7px;border-radius:50%}
+.dot-y{background:var(--green)}
+.dot-n{background:#cbd5e1}
+.tbl-edit{padding:.3rem .7rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-family:inherit;font-size:.75rem;font-weight:500;cursor:pointer;margin-right:.3rem}
+.tbl-del{padding:.3rem .7rem;border-radius:6px;border:none;background:var(--red-bg);color:var(--red);font-family:inherit;font-size:.75rem;font-weight:500;cursor:pointer}
+
+/* ─ ANALYTICS ─ */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:var(--s0);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;box-shadow:var(--shadow)}
+.stat-l{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem}
+.stat-v{font-family:'DM Serif Display',serif;font-size:1.75rem;background:linear-gradient(135deg,var(--blue),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.an-two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:680px){.an-two{grid-template-columns:1fr}}
+.an-box{background:var(--s0);border:1px solid var(--border);border-radius:12px;padding:1.25rem;box-shadow:var(--shadow)}
+.an-t{font-weight:600;font-size:.88rem;margin-bottom:1rem}
+.top-r{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.top-r:last-child{border:none}
+.top-rank{font-family:'DM Serif Display',serif;background:linear-gradient(135deg,var(--blue),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:1rem;width:18px}
+.top-nm{font-size:.85rem;font-weight:500}
+.top-qty{font-size:.73rem;color:var(--muted)}
+.top-rv{font-size:.85rem;font-weight:700;margin-left:auto}
+
+/* ─ MODAL ─ */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.3);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s;backdrop-filter:blur(4px)}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--s0);border-radius:18px;padding:1.75rem;width:min(460px,92vw);box-shadow:0 20px 60px rgba(15,23,42,.15);transform:translateY(10px);transition:.25s;border:1px solid var(--border)}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal h3{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:1.25rem}
+.m-label{font-size:.78rem;font-weight:500;color:var(--muted);display:block;margin-bottom:.3rem}
+.m-input,.m-select{width:100%;padding:.57rem .8rem;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:.88rem;background:var(--s1);color:var(--ink);margin-bottom:.9rem}
+.m-input:focus,.m-select:focus{outline:none;border-color:var(--blue);background:#fff}
+.modal-foot{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.25rem}
+.m-cancel{padding:.5rem 1.1rem;border-radius:9px;border:1px solid var(--border);background:none;font-family:inherit;font-size:.84rem;cursor:pointer;color:var(--muted)}
+.m-save{padding:.5rem 1.25rem;border-radius:9px;border:none;background:var(--blue);color:#fff;font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+
+/* INVOICE */
+.inv-wrap{max-width:420px;margin:0 auto}
+.inv-top{text-align:center;margin-bottom:1.25rem}
+.inv-logo{font-family:'DM Serif Display',serif;font-size:1.75rem}
+.inv-no{color:var(--muted);font-size:.82rem;margin-top:.15rem}
+.inv-meta{display:grid;grid-template-columns:1fr 1fr;font-size:.8rem;gap:.25rem;margin-bottom:1rem}
+.inv-meta span{color:var(--muted)}
+.inv-tbl td{font-size:.82rem;padding:.38rem .5rem;border-bottom:1px solid var(--border)}
+.inv-tbl tr:last-child td{border:none}
+
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;padding:.6rem 1.2rem;border-radius:10px;font-size:.83rem;font-weight:500;z-index:999;opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+.empty{text-align:center;padding:3rem;color:var(--muted);grid-column:1/-1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Rest<em>OS</em> <span style="font-size:.65rem;color:#94a3b8;font-family:'DM Sans',sans-serif;font-weight:300;margin-left:.3rem">Kitchen</span></div>
+  <div class="hdr-r">
+    <div class="live"><div class="live-dot"></div>Live</div>
+    <a href="/" class="hdr-link">← Home</a>
+    <a href="/customer" class="hdr-link">Customer View</a>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-btn on" onclick="switchPanel('orders',this)">Orders</button>
+  <button class="nav-btn" onclick="switchPanel('menu',this)">Menu</button>
+  <button class="nav-btn" onclick="switchPanel('analytics',this)">Analytics</button>
+</div>
+
+<main>
+  <!-- ORDERS -->
+  <div class="panel on" id="panel-orders">
+    <div class="orders-bar">
+      <button class="flt on" onclick="setFilter('',this)">All</button>
+      <button class="flt" onclick="setFilter('pending',this)">Pending</button>
+      <button class="flt" onclick="setFilter('preparing',this)">Preparing</button>
+      <button class="flt" onclick="setFilter('ready',this)">Ready</button>
+      <button class="flt" onclick="setFilter('delivered',this)">Delivered</button>
+      <button class="rfsh ml-auto" onclick="loadOrders()">↻ Refresh</button>
+    </div>
+    <div class="orders-grid" id="orders-grid"></div>
+  </div>
+
+  <!-- MENU -->
+  <div class="panel" id="panel-menu">
+    <div class="menu-head"><button class="btn-add" onclick="openItemModal()">+ Add Item</button></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Category</th><th>Price</th><th>Prep Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="menu-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="panel" id="panel-analytics">
+    <div class="stats-row" id="stats-row"></div>
+    <div class="an-two">
+      <div class="an-box">
+        <div class="an-t">🏆 Top Selling Items</div>
+        <div id="an-top"></div>
+      </div>
+      <div class="an-box">
+        <div class="an-t">📅 Daily Revenue</div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="an-daily"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ITEM MODAL -->
+<div class="modal-bg" id="item-modal">
+  <div class="modal">
+    <h3 id="item-modal-title">Add Item</h3>
+    <input type="hidden" id="edit-id">
+    <label class="m-label">Name *</label>
+    <input class="m-input" id="f-name" type="text">
+    <label class="m-label">Category *</label>
+    <input class="m-input" id="f-cat" type="text">
+    <label class="m-label">Price (₹) *</label>
+    <input class="m-input" id="f-price" type="number" min="0">
+    <label class="m-label">Prep Time (minutes) *</label>
+    <input class="m-input" id="f-prep" type="number" min="1">
+    <label class="m-label">Description</label>
+    <input class="m-input" id="f-desc" type="text">
+    <label class="m-label">Available</label>
+    <select class="m-select" id="f-avail"><option value="true">Yes</option><option value="false">No</option></select>
+    <div class="modal-foot">
+      <button class="m-cancel" onclick="closeModal('item-modal')">Cancel</button>
+      <button class="m-save" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE MODAL -->
+<div class="modal-bg" id="inv-modal">
+  <div class="modal" style="max-width:500px">
+    <div id="inv-content"></div>
+    <div class="modal-foot" style="margin-top:1rem">
+      <button class="m-cancel" onclick="closeModal('inv-modal')">Close</button>
+      <button class="m-save" onclick="window.print()">Print</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentFilter = "";
+let menuData = [];
+let ordersData = [];
+let timerRefs = {};
+
+async function api(path, method="GET", body=null) {
+  const opts = {method, headers:{"Content-Type":"application/json"}};
+  if (body) opts.body = JSON.stringify(body);
+  return (await fetch("/api" + path, opts)).json();
+}
+
+function toast(msg, type="") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show " + type;
+  setTimeout(() => el.className = "toast", 2800);
+}
+
+function switchPanel(name, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("on"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+  document.getElementById("panel-" + name).classList.add("on");
+  btn.classList.add("on");
+  if (name === "orders") loadOrders();
+  if (name === "menu") loadMenu();
+  if (name === "analytics") loadAnalytics();
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open") }
+function closeModal(id) { document.getElementById(id).classList.remove("open") }
+
+async function loadOrders() {
+  const url = currentFilter ? "/orders?status=" + currentFilter : "/orders";
+  ordersData = await api(url);
+  renderOrders();
+}
+
+function setFilter(s, btn) {
+  currentFilter = s;
+  document.querySelectorAll(".flt").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  loadOrders();
+}
+
+function renderOrders() {
+  const grid = document.getElementById("orders-grid");
+  if (!ordersData.length) {
+    grid.innerHTML = '<div class="empty">No orders found</div>';
+    Object.values(timerRefs).forEach(clearInterval);
+    timerRefs = {};
+    return;
+  }
+  grid.innerHTML = ordersData.map(o => buildCard(o)).join("");
+  restartTimers();
+}
+
+function buildCard(o) {
+  const items = (o.items||[]).map(i =>
+    `<div class="oi-row"><span>${i.name} × ${i.quantity}</span><span>₹${i.line_total.toFixed(2)}</span></div>`
+  ).join("");
+  const modeTxt = o.timer_mode === "auto" ? "🤖 Auto" : "✏️ Manual";
+  let actions = `<button class="a-btn a-inv" onclick="showInvoice(${o.id})">Invoice</button>`;
+  if (o.status === "pending") actions += `<button class="a-btn a-accept" onclick="setStatus(${o.id},'preparing')">Accept</button><button class="a-btn a-cancel" onclick="setStatus(${o.id},'cancelled')">Cancel</button>`;
+  if (o.status === "preparing") actions += `<button class="a-btn a-ready" onclick="setStatus(${o.id},'ready')">Mark Ready</button>`;
+  if (o.status === "ready") actions += `<button class="a-btn a-deliver" onclick="setStatus(${o.id},'delivered')">Delivered</button>`;
+  return `
+    <div class="o-card" id="card-${o.id}">
+      <div class="o-card-stripe stripe-${o.status}"></div>
+      <div class="o-card-body">
+        <div class="oc-row1">
+          <div>
+            <div class="oc-id">ORDER #${o.id} · ${o.created_at.replace("T"," ").substring(0,16)}</div>
+            <div class="oc-name">${o.customer_name}</div>
+            <div class="oc-meta">Table: ${o.table_number||"—"}</div>
+          </div>
+          <span class="badge b-${o.status}">${o.status}</span>
+        </div>
+        <div class="oc-items-list">${items}</div>
+        <div class="oc-subtotal"><span>Total</span><span>₹${o.total.toFixed(2)}</span></div>
+        <div class="timer-block" id="tb-${o.id}">
+          <div class="tb-top">
+            <div class="tb-lbl">⏱ Timer</div>
+            <div class="tb-mode">${modeTxt}</div>
+          </div>
+          <div class="tb-cd" id="cd-${o.id}">--:--</div>
+          <div class="tb-bar"><div class="tb-fill fill-normal" id="fill-${o.id}" style="width:0%"></div></div>
+          <div class="tb-controls">
+            <input class="tb-input" id="ti-${o.id}" type="number" placeholder="mins" min="1" max="120">
+            <button class="tb-set" onclick="setTimer(${o.id})">Set</button>
+            <button class="tb-auto" onclick="autoTimer(${o.id})">Auto ↺</button>
+          </div>
+        </div>
+      </div>
+      <div class="oc-actions">${actions}</div>
+    </div>`;
+}
+
+function restartTimers() {
+  Object.values(timerRefs).forEach(clearInterval);
+  timerRefs = {};
+  ordersData.forEach(o => {
+    if (!["delivered","cancelled"].includes(o.status)) {
+      tick(o);
+      timerRefs[o.id] = setInterval(() => tick(o), 1000);
+    } else {
+      const cd = document.getElementById("cd-" + o.id);
+      if (cd) { cd.textContent = "—"; }
+    }
+  });
+}
+
+function tick(order) {
+  const cd = document.getElementById("cd-" + order.id);
+  const fill = document.getElementById("fill-" + order.id);
+  if (!cd || !fill) return;
+  if (order.status === "ready") {
+    cd.textContent = "✅ Ready!"; cd.className = "tb-cd ok";
+    fill.className = "tb-fill fill-done"; fill.style.width = "100%";
+    clearInterval(timerRefs[order.id]); return;
+  }
+  if (!order.estimated_ready_at) { cd.textContent = "No timer"; return; }
+  const now = new Date();
+  const ready = new Date(order.estimated_ready_at + "Z");
+  const total = order.estimated_minutes * 60;
+  const diff = Math.max(0, Math.floor((ready - now) / 1000));
+  const elapsed = total - diff;
+  const pct = Math.min(100, (elapsed / total) * 100);
+  const urgent = diff < 120;
+  const m = String(Math.floor(diff / 60)).padStart(2,"0");
+  const s = String(diff % 60).padStart(2,"0");
+  cd.textContent = diff === 0 ? "Time's up!" : `${m}:${s}`;
+  cd.className = "tb-cd" + (diff === 0 || urgent ? " urgent" : "");
+  fill.className = "tb-fill " + (diff === 0 || urgent ? "fill-urgent" : "fill-normal");
+  fill.style.width = pct + "%";
+}
+
+async function setStatus(id, status) {
+  await api("/orders/" + id + "/status", "PUT", {status});
+  toast("Updated: " + status, "ok"); loadOrders();
+}
+async function setTimer(id) {
+  const val = document.getElementById("ti-" + id).value;
+  if (!val) { toast("Enter minutes", "err"); return; }
+  await api("/orders/" + id + "/timer", "PUT", {minutes: parseInt(val), mode: "manual"});
+  toast("Timer set", "ok"); loadOrders();
+}
+async function autoTimer(id) {
+  const order = ordersData.find(o => o.id === id);
+  if (!order) return;
+  const times = (order.items||[]).map(i => { const mi = menuData.find(m => m.id === i.menu_item_id); return mi ? mi.prep_time : 10; });
+  const est = times.length ? Math.max(...times) + (times.length - 1) * 2 : 15;
+  await api("/orders/" + id + "/timer", "PUT", {minutes: est, mode: "auto"});
+  toast("Auto timer reset", "ok"); loadOrders();
+}
+
+async function showInvoice(id) {
+  const inv = await api("/orders/" + id + "/invoice");
+  const rows = inv.items.map(i =>
+    `<tr><td>${i.name}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">₹${i.unit_price}</td><td style="text-align:right">₹${i.line_total.toFixed(2)}</td></tr>`
+  ).join("");
+  document.getElementById("inv-content").innerHTML = `
+    <div class="inv-wrap">
+      <div class="inv-top">
+        <div class="inv-logo">RestOS</div>
+        <div class="inv-no">${inv.invoice_no} · ${inv.date}</div>
+      </div>
+      <div class="inv-meta">
+        <div><span>Customer:</span> ${inv.customer}</div>
+        <div><span>Table:</span> ${inv.table||"—"}</div>
+        <div><span>Timer:</span> ${inv.timer_mode}</div>
+        <div><span>Est. Time:</span> ${inv.estimated_minutes} min</div>
+      </div>
+      <table class="inv-tbl" style="width:100%;margin-bottom:.75rem">
+        <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)"><span>Subtotal</span><span>₹${inv.subtotal.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin:.2rem 0"><span>GST (5%)</span><span>₹${inv.gst.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1rem;margin-top:.5rem"><span>Total</span><span style="color:var(--blue)">₹${inv.total.toFixed(2)}</span></div>
+    </div>`;
+  openModal("inv-modal");
+}
+
+async function loadMenu() {
+  menuData = await api("/menu");
+  document.getElementById("menu-tbody").innerHTML = menuData.map(m => `
+    <tr>
+      <td style="color:var(--muted)">${m.id}</td>
+      <td><strong>${m.name}</strong></td>
+      <td>${m.category}</td>
+      <td>₹${m.price}</td>
+      <td>~${m.prep_time} min</td>
+      <td><span class="avail-chip"><span class="avail-dot ${m.available?'dot-y':'dot-n'}"></span>${m.available?"Available":"Unavailable"}</span></td>
+      <td>
+        <button class="tbl-edit" onclick="editItem(${m.id})">Edit</button>
+        <button class="tbl-del" onclick="delItem(${m.id})">Delete</button>
+      </td>
+    </tr>`).join("") || '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No items</td></tr>';
+}
+
+function openItemModal() {
+  document.getElementById("item-modal-title").textContent = "Add Item";
+  document.getElementById("edit-id").value = "";
+  ["f-name","f-cat","f-desc"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("f-price").value = "";
+  document.getElementById("f-prep").value = "";
+  document.getElementById("f-avail").value = "true";
+  openModal("item-modal");
+}
+
+function editItem(id) {
+  const m = menuData.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById("item-modal-title").textContent = "Edit Item";
+  document.getElementById("edit-id").value = id;
+  document.getElementById("f-name").value = m.name;
+  document.getElementById("f-cat").value = m.category;
+  document.getElementById("f-price").value = m.price;
+  document.getElementById("f-prep").value = m.prep_time;
+  document.getElementById("f-desc").value = m.description || "";
+  document.getElementById("f-avail").value = m.available ? "true" : "false";
+  openModal("item-modal");
+}
+
+async function saveItem() {
+  const id = document.getElementById("edit-id").value;
+  const body = {
+    name: document.getElementById("f-name").value.trim(),
+    category: document.getElementById("f-cat").value.trim(),
+    price: parseFloat(document.getElementById("f-price").value),
+    prep_time: parseInt(document.getElementById("f-prep").value),
+    description: document.getElementById("f-desc").value.trim(),
+    available: document.getElementById("f-avail").value === "true"
+  };
+  if (!body.name || !body.category || isNaN(body.price)) { toast("Fill required fields", "err"); return; }
+  if (id) await api("/menu/" + id, "PUT", body);
+  else await api("/menu", "POST", body);
+  closeModal("item-modal");
+  toast(id ? "Item updated" : "Item added", "ok");
+  loadMenu();
+}
+
+async function delItem(id) {
+  if (!confirm("Delete this item?")) return;
+  await api("/menu/" + id, "DELETE");
+  toast("Deleted"); loadMenu();
+}
+
+async function loadAnalytics() {
+  const s = await api("/analytics/summary");
+  document.getElementById("stats-row").innerHTML = `
+    <div class="stat"><div class="stat-l">Total Orders</div><div class="stat-v">${s.total_orders}</div></div>
+    <div class="stat"><div class="stat-l">Today's Orders</div><div class="stat-v">${s.today_orders}</div></div>
+    <div class="stat"><div class="stat-l">Total Revenue</div><div class="stat-v">₹${s.total_revenue.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-l">Today's Revenue</div><div class="stat-v">₹${s.daily_revenue.toLocaleString()}</div></div>`;
+  document.getElementById("an-top").innerHTML = s.top_items.length
+    ? s.top_items.map((it,i) => `
+        <div class="top-r">
+          <div class="top-rank">${i+1}</div>
+          <div style="flex:1"><div class="top-nm">${it.name}</div><div class="top-qty">${it.qty} sold</div></div>
+          <div class="top-rv">₹${it.revenue.toLocaleString()}</div>
+        </div>`).join("")
+    : '<div style="text-align:center;padding:2rem;color:var(--muted)">No data yet</div>';
+  const daily = await api("/analytics/daily");
+  document.getElementById("an-daily").innerHTML = daily.length
+    ? daily.map(r => `<tr><td>${r.date}</td><td>${r.orders}</td><td>₹${r.revenue.toLocaleString()}</td></tr>`).join("")
+    : '<tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--muted)">No data</td></tr>';
+}
+
+loadMenu();
+loadOrders();
+setInterval(loadOrders, 15000);
+</script>
+</body>
+</html>
