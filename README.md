@@ -174,7 +174,7 @@ This project is licensed under the MIT License.
 
 Developed by Viviyan Prince
 
-GitHub: https://github.com/yourusername
+GitHub: [https://github.com/yourusername](https://github.com/viviyan-prince
 
 ---
 
